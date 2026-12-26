@@ -39,9 +39,9 @@ From the repository root with JDK 17, run the [standalone cases](src/test/java/c
 java src/test/java/com/tests/offline/TransferAmountCases.java
 ```
 
-The example accepts positive amounts written with ASCII digits and an optional decimal point followed by one or two digits. It rejects whitespace, grouping separators and scientific notation. These rules apply only to the synthetic fixtures. They make no claims about bank policy.
+The example accepts positive amounts written with ASCII digits and an optional decimal point followed by one or two digits. Leading zeros are allowed if the value is positive. The checks reject signs, missing whole digits, non-ASCII digits, whitespace, grouping separators and scientific notation. These rules apply only to the synthetic fixtures. They make no claims about bank policy.
 
-The command prints `Passed 15 synthetic amount cases.` on success and exits with an error naming the failing case on a mismatch. It uses only the JDK and never starts Selenium. Other offline tests can reuse `TransferAmountCases.cases()`.
+The command prints `Passed 23 synthetic amount cases.` on success and exits with an error naming the failing case on a mismatch. It uses only the JDK and never starts Selenium. Other offline tests can reuse `TransferAmountCases.cases()`.
 
 ## Safe review
 
