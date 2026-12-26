@@ -1,1 +1,5 @@
 /target/
+
+# ExtentReports and TestNG output
+/Reports/
+/test-output/
