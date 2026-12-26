@@ -1,0 +1,49 @@
+package com.tests.offline;
+
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.regex.Pattern;
+
+/** Synthetic input cases only. Does not load the Selenium suite or any external data. */
+public final class TransferAmountCases {
+
+    private static final Pattern AMOUNT = Pattern.compile("[0-9]+(?:[.][0-9]{1,2})?");
+
+    public record AmountCase(String name, String input, boolean expectedValid) {}
+
+    private TransferAmountCases() {}
+
+    public static boolean isValid(String input) {
+        return input != null && AMOUNT.matcher(input).matches()
+                && new BigDecimal(input).signum() > 0;
+    }
+
+    public static List<AmountCase> cases() {
+        return List.of(
+                new AmountCase("whole", "12", true),
+                new AmountCase("one decimal", "12.5", true),
+                new AmountCase("two decimals", "12.50", true),
+                new AmountCase("smallest positive fraction", "0.01", true),
+                new AmountCase("missing", null, false),
+                new AmountCase("empty", "", false),
+                new AmountCase("blank", "  ", false),
+                new AmountCase("zero", "0", false),
+                new AmountCase("decimal zero", "0.00", false),
+                new AmountCase("negative", "-1.25", false),
+                new AmountCase("excess precision", "0.001", false),
+                new AmountCase("scientific notation", "1e2", false),
+                new AmountCase("group separator", "1,000", false),
+                new AmountCase("missing fraction", "12.", false),
+                new AmountCase("padded", " 12.50 ", false));
+    }
+
+    public static void main(String[] args) {
+        var fixtures = cases();
+        for (var fixture : fixtures) {
+            if (isValid(fixture.input()) != fixture.expectedValid()) {
+                throw new AssertionError("Unexpected result for case " + fixture.name());
+            }
+        }
+        System.out.println("Passed " + fixtures.size() + " synthetic amount cases.");
+    }
+}

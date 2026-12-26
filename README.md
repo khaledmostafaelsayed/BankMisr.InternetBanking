@@ -31,6 +31,18 @@ for (String id : List.of("selenium-java", "testng", "extentreports")) {
 
 The current POM declares Java 17, Selenium 4.39.0, TestNG 7.11.0 (test scope) and ExtentReports 5.1.1. Type `/exit` to leave JShell.
 
+## Run the synthetic amount checks
+
+From the repository root with JDK 17, run the [standalone cases](src/test/java/com/tests/offline/TransferAmountCases.java) directly.
+
+```sh
+java src/test/java/com/tests/offline/TransferAmountCases.java
+```
+
+The example accepts positive amounts written with ASCII digits and an optional decimal point followed by one or two digits. It rejects whitespace, grouping separators and scientific notation. These rules apply only to the synthetic fixtures. They make no claims about bank policy.
+
+The command prints `Passed 15 synthetic amount cases.` on success and exits with an error naming the failing case on a mismatch. It uses only the JDK and never starts Selenium. Other offline tests can reuse `TransferAmountCases.cases()`.
+
 ## Safe review
 
 Treat the UI suite as potentially live. Maven's offline flag only controls dependency resolution. It does not prevent WebDriver from connecting to a remote site. Keep offline reviews to static checks and isolated tests with synthetic data. Never include credentials, customer data, screenshots or generated reports in a contribution.
