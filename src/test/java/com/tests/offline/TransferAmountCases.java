@@ -1,6 +1,5 @@
 package com.tests.offline;
 
-import java.math.BigDecimal;
 import java.util.List;
 import java.util.regex.Pattern;
 
@@ -8,14 +7,16 @@ import java.util.regex.Pattern;
 public final class TransferAmountCases {
 
     private static final Pattern AMOUNT = Pattern.compile("[0-9]+(?:[.][0-9]{1,2})?");
+    private static final Pattern NON_ZERO_DIGIT = Pattern.compile("[1-9]");
 
     public record AmountCase(String name, String input, boolean expectedValid) {}
 
     private TransferAmountCases() {}
 
     public static boolean isValid(String input) {
+        // The accepted syntax is unsigned, so positivity needs no numeric conversion.
         return input != null && AMOUNT.matcher(input).matches()
-                && new BigDecimal(input).signum() > 0;
+                && NON_ZERO_DIGIT.matcher(input).find();
     }
 
     public static List<AmountCase> cases() {
