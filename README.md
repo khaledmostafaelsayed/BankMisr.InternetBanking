@@ -29,7 +29,9 @@ for (String id : List.of("selenium-java", "testng", "extentreports")) {
 }
 ```
 
-The current POM declares Java 17, Selenium 4.39.0, TestNG 7.11.0 (test scope) and ExtentReports 5.1.1. Type `/exit` to leave JShell.
+The current POM declares Java 17, Selenium 4.39.0, TestNG 7.11.0 (provided scope) and ExtentReports 5.1.1. Type `/exit` to leave JShell.
+
+[BaseTest](src/main/java/com/base/BaseTest.java) imports TestNG annotations and `ITestResult` from the main source set. The `provided` scope puts TestNG on the main compile and test classpaths without adding it as a transitive runtime dependency.
 
 ## Run the synthetic amount checks
 
