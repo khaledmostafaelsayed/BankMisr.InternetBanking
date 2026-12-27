@@ -3,3 +3,11 @@
 # ExtentReports and TestNG output
 /Reports/
 /test-output/
+
+# Java bytecode compiled outside Maven's target directory
+*.class
+
+# JVM heap dumps, fatal error logs and compiler replay logs
+*.hprof
+hs_err_pid*.log
+replay_pid*.log
