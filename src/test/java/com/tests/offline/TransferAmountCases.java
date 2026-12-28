@@ -46,13 +46,34 @@ public final class TransferAmountCases {
                 new AmountCase("padded", " 12.50 ", false));
     }
 
+    private static void check(String name, String input, boolean expectedValid) {
+        if (isValid(input) != expectedValid) {
+            throw new AssertionError("Unexpected result for case " + name);
+        }
+    }
+
+    private static void checkFractionBoundaries() {
+        for (int whole : new int[] {0, 7}) {
+            for (int tenths = 0; tenths <= 9; tenths++) {
+                String prefix = whole + "." + tenths;
+                boolean positive = whole > 0 || tenths > 0;
+                check("tenths " + prefix, prefix, positive);
+                for (int hundredths = 0; hundredths <= 9; hundredths++) {
+                    String amount = prefix + hundredths;
+                    check("hundredths " + amount, amount, positive || hundredths > 0);
+                    // An extra zero changes precision even though the numeric value is unchanged.
+                    check("extra zero after " + amount, amount + "0", false);
+                }
+            }
+        }
+    }
+
     public static void main(String[] args) {
         var fixtures = cases();
         for (var fixture : fixtures) {
-            if (isValid(fixture.input()) != fixture.expectedValid()) {
-                throw new AssertionError("Unexpected result for case " + fixture.name());
-            }
+            check(fixture.name(), fixture.input(), fixture.expectedValid());
         }
-        System.out.println("Passed " + fixtures.size() + " synthetic amount cases.");
+        checkFractionBoundaries();
+        System.out.println("Passed " + fixtures.size() + " synthetic amount cases and fraction checks.");
     }
 }

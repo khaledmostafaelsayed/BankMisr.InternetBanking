@@ -41,7 +41,9 @@ java src/test/java/com/tests/offline/TransferAmountCases.java
 
 The example accepts positive amounts written with ASCII digits and an optional decimal point followed by one or two digits. Leading zeros are allowed if the value is positive. The checks reject signs, missing whole digits, non-ASCII digits, whitespace, grouping separators and scientific notation. These rules apply only to the synthetic fixtures. They make no claims about bank policy.
 
-The command prints `Passed 23 synthetic amount cases.` on success and exits with an error naming the failing case on a mismatch. It uses only the JDK and never starts Selenium. Other offline tests can reuse `TransferAmountCases.cases()`.
+In addition to the 23 named cases, the runner checks every one- and two-digit fraction with whole parts `0` and `7`. This covers both zero and positive amounts, including `0.00` (invalid) and `7.00` (valid). It also checks that appending a third decimal digit of zero is rejected, even for values like `7.500`.
+
+The command prints `Passed 23 synthetic amount cases and fraction checks.` on success and exits with an error naming the failing case on a mismatch. It uses only the JDK and never starts Selenium. Other offline tests can reuse `TransferAmountCases.cases()`.
 
 ## Safe review
 
