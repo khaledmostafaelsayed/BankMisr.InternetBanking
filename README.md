@@ -11,6 +11,18 @@ A Java 17 portfolio project that separates Selenium page objects from TestNG sce
 | [Test suite](src/test/java/com/tests/Local_Transfer_TestSuite.java) | TestNG scenarios for the local transfer flow |
 | [Utilities](src/main/java/com/utils/) | Reporting and screenshot helpers |
 
+## Check Java settings offline
+
+From the repository root, use JDK 17 or newer to run the [configuration check](tools/CheckJavaConfig.java).
+
+```sh
+java tools/CheckJavaConfig.java
+```
+
+It compares the numeric `maven.compiler.release` in the POM with the source, compliance and target levels in [Eclipse compiler settings](.settings/org.eclipse.jdt.core.prefs) and the single JavaSE runtime in [.classpath](.classpath). The current files print `Maven and Eclipse agree on Java 17.`
+
+A mismatch or missing file exits with status 1 and identifies the setting or file to inspect. The check reads the committed configuration directly. It does not resolve Maven profiles, check the installed JDK version or launch a browser.
+
 ## Inspect the build offline
 
 From the repository root, start `jshell --execution local` with a JDK 17 installation. Paste the following lines to read the compiler target and direct dependency versions from the local POM. This runs without Maven, dependency downloads or a browser.
