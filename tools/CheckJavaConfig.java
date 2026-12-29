@@ -16,7 +16,12 @@ public final class CheckJavaConfig {
     public static void main(String[] args) {
         try {
             var xpath = XPathFactory.newDefaultInstance().newXPath();
-            String release = xpath.evaluate("/project/properties/maven.compiler.release", readXml("pom.xml")).strip();
+            XPathNodes releases = xpath.evaluateExpression(
+                    "/project/properties/maven.compiler.release", readXml("pom.xml"), XPathNodes.class);
+            if (releases.size() != 1) {
+                throw new IllegalArgumentException("Expected exactly one maven.compiler.release in pom.xml");
+            }
+            String release = releases.get(0).getTextContent().strip();
             if (!release.matches("[1-9][0-9]*")) {
                 throw new IllegalArgumentException("Expected a numeric maven.compiler.release in pom.xml");
             }
