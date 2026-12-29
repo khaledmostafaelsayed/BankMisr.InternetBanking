@@ -40,8 +40,9 @@ public final class CheckJavaConfig {
             }
 
             XPathNodes runtimes = xpath.evaluateExpression(
-                    "/classpath/classpathentry[@kind='con' and "
-                            + "starts-with(@path,'org.eclipse.jdt.launching.JRE_CONTAINER/')]/@path",
+                    "/classpath/classpathentry[@kind='con' and ("
+                            + "@path='org.eclipse.jdt.launching.JRE_CONTAINER' or "
+                            + "starts-with(@path,'org.eclipse.jdt.launching.JRE_CONTAINER/'))]/@path",
                     readXml(".classpath"), XPathNodes.class);
             if (runtimes.size() != 1 || !runtimes.get(0).getNodeValue().endsWith("/JavaSE-" + release)) {
                 throw new IllegalArgumentException("Expected exactly one JavaSE-" + release + " in .classpath");
