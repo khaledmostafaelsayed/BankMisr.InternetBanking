@@ -23,6 +23,14 @@ It compares the numeric `maven.compiler.release` in the POM with the source, com
 
 A mismatch or missing file exits with status 1 and identifies the setting or file to inspect. The check reads the committed configuration directly. It does not resolve Maven profiles, check the installed JDK version or launch a browser.
 
+To test the checker itself, run the [configuration regression cases](tools/JavaConfigCases.java) from the repository root.
+
+```sh
+java tools/JavaConfigCases.java
+```
+
+The runner creates a temporary project, checks the exit code and message for each case, and removes its fixtures. It covers matching settings, duplicate Maven releases, a default JRE alongside a pinned runtime, a mismatched runtime and an unrelated Eclipse container. Expect `Passed 5 synthetic Java configuration cases.` on success.
+
 ## Inspect the build offline
 
 From the repository root, start `jshell --execution local` with a JDK 17 installation. Paste the following lines to read the compiler target and direct dependency versions from the local POM. This runs without Maven, dependency downloads or a browser.
