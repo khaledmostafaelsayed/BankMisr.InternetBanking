@@ -1,6 +1,7 @@
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.concurrent.TimeUnit;
+import javax.tools.ToolProvider;
 
 /** Exercise the configuration check as a CLI, using only synthetic project files. */
 public final class JavaConfigCases {
@@ -21,6 +22,16 @@ public final class JavaConfigCases {
         Path root = Files.createTempDirectory("java config ");
         Path prefs = root.resolve(".settings/org.eclipse.jdt.core.prefs");
         try {
+            // Compile only the standalone checker once, outside the project build.
+            var compiler = ToolProvider.getSystemJavaCompiler();
+            if (compiler == null) {
+                throw new IllegalStateException("Run the configuration cases with a JDK.");
+            }
+            Path checker = Path.of("tools", "CheckJavaConfig.java");
+            if (compiler.run(null, null, null, "-proc:none", "-classpath", root.toString(),
+                    "-d", root.toString(), checker.toString()) != 0) {
+                throw new AssertionError("Could not compile CheckJavaConfig.java");
+            }
             Files.createDirectory(prefs.getParent());
             Files.writeString(prefs, """
                     org.eclipse.jdt.core.compiler.source=17
@@ -42,6 +53,7 @@ public final class JavaConfigCases {
             check(root, "matching literal", RELEASE, PINNED, 0, "agree on Java 17", compilerPlugin("17"));
             System.out.println("Passed 9 synthetic Java configuration cases.");
         } finally {
+            Files.deleteIfExists(root.resolve("CheckJavaConfig.class"));
             Files.deleteIfExists(root.resolve("output.txt"));
             Files.deleteIfExists(root.resolve(".classpath"));
             Files.deleteIfExists(root.resolve("pom.xml"));
@@ -62,11 +74,11 @@ public final class JavaConfigCases {
                 "<project><properties>" + releases + "</properties><build>" + build + "</build></project>");
         Files.writeString(root.resolve(".classpath"), "<classpath>" + containers + "</classpath>");
 
-        // Isolate System.exit and resolve the checker before changing the working directory.
+        // Keep each CLI invocation isolated so System.exit only ends that case.
         Path java = Path.of(System.getProperty("java.home"), "bin", "java");
-        Path checker = Path.of("tools", "CheckJavaConfig.java").toAbsolutePath();
         Path output = root.resolve("output.txt");
-        Process process = new ProcessBuilder(java.toString(), "-Dfile.encoding=UTF-8", checker.toString())
+        Process process = new ProcessBuilder(java.toString(), "-Dfile.encoding=UTF-8",
+                "-cp", root.toString(), "CheckJavaConfig")
                 .directory(root.toFile()).redirectErrorStream(true).redirectOutput(output.toFile()).start();
         if (!process.waitFor(30, TimeUnit.SECONDS)) {
             process.destroyForcibly().waitFor();
