@@ -10,8 +10,13 @@ public final class JavaConfigCases {
     private static final String PINNED = container(JRE + "/JavaSE-17");
 
     private static String compilerPlugin(String release) {
+        return compilerPlugin("release", release);
+    }
+
+    private static String compilerPlugin(String setting, String value) {
         return "<plugins><plugin><artifactId>maven-compiler-plugin</artifactId>"
-                + "<configuration><release>" + release + "</release></configuration></plugin></plugins>";
+                + "<configuration><" + setting + ">" + value + "</" + setting + "></configuration>"
+                + "</plugin></plugins>";
     }
 
     private static String container(String path) {
@@ -51,7 +56,17 @@ public final class JavaConfigCases {
             check(root, "property reference", RELEASE, PINNED, 0, "agree on Java 17",
                     compilerPlugin("${maven.compiler.release}"));
             check(root, "matching literal", RELEASE, PINNED, 0, "agree on Java 17", compilerPlugin("17"));
-            System.out.println("Passed 9 synthetic Java configuration cases.");
+            check(root, "test release mismatch",
+                    RELEASE + "<maven.compiler.testRelease>21</maven.compiler.testRelease>",
+                    PINNED, 1, "maven.compiler.testRelease");
+            check(root, "test release reference",
+                    RELEASE + "<maven.compiler.testRelease>${maven.compiler.release}</maven.compiler.testRelease>",
+                    PINNED, 0, "agree on Java 17");
+            check(root, "test compiler override", RELEASE, PINNED, 1, "maven-compiler-plugin testRelease",
+                    compilerPlugin("testRelease", "21"));
+            check(root, "managed test compiler override", RELEASE, PINNED, 1, "maven-compiler-plugin",
+                    "<pluginManagement>" + compilerPlugin("testRelease", "21") + "</pluginManagement>");
+            System.out.println("Passed 13 synthetic Java configuration cases.");
         } finally {
             Files.deleteIfExists(root.resolve("CheckJavaConfig.class"));
             Files.deleteIfExists(root.resolve("output.txt"));

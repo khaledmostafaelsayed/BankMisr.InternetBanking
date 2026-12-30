@@ -27,19 +27,17 @@ public final class CheckJavaConfig {
                 throw new IllegalArgumentException("Expected a numeric maven.compiler.release in pom.xml");
             }
 
+            XPathNodes testReleases = xpath.evaluateExpression(
+                    "/project/properties/maven.compiler.testRelease", pom, XPathNodes.class);
+            checkReleases(testReleases, release, "property");
+
             String pluginRelease = "/plugins/plugin[normalize-space(artifactId)='maven-compiler-plugin'"
                     + " and (not(groupId) or normalize-space(groupId)='org.apache.maven.plugins')]"
-                    + "/configuration/release";
+                    + "/configuration/*[self::release or self::testRelease]";
             XPathNodes overrides = xpath.evaluateExpression(
                     "/project/build" + pluginRelease + " | /project/build/pluginManagement" + pluginRelease,
                     pom, XPathNodes.class);
-            for (var override : overrides) {
-                String value = override.getTextContent().strip();
-                if (!release.equals(value) && !"${maven.compiler.release}".equals(value)) {
-                    throw new IllegalArgumentException(
-                            "Expected maven-compiler-plugin release to match maven.compiler.release in pom.xml");
-                }
-            }
+            checkReleases(overrides, release, "maven-compiler-plugin");
 
             var settings = new Properties();
             try (var in = Files.newInputStream(Path.of(PREFS))) {
@@ -66,6 +64,17 @@ public final class CheckJavaConfig {
         } catch (Exception e) {
             System.err.println(e instanceof IllegalArgumentException ? e.getMessage() : "Cannot check Java settings.");
             System.exit(1);
+        }
+    }
+
+    private static void checkReleases(XPathNodes nodes, String release, String context) {
+        for (var node : nodes) {
+            String value = node.getTextContent().strip();
+            if (!release.equals(value) && !"${maven.compiler.release}".equals(value)) {
+                throw new IllegalArgumentException(
+                        "Expected " + context + " " + node.getNodeName()
+                                + " to match maven.compiler.release in pom.xml");
+            }
         }
     }
 

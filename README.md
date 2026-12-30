@@ -21,7 +21,7 @@ java tools/CheckJavaConfig.java
 
 It compares the numeric `maven.compiler.release` in the POM with the source, compliance and target levels in [Eclipse compiler settings](.settings/org.eclipse.jdt.core.prefs) and the single JavaSE runtime in [.classpath](.classpath). The current files print `Maven and Eclipse agree on Java 17.`
 
-The check also compares explicit `maven-compiler-plugin` release settings under `build/plugins` and `build/pluginManagement/plugins`. Each must use the same number or `${maven.compiler.release}`. This checks consistency across declarations without resolving other properties, inheritance or individual plugin executions.
+To keep test classes on the same Java version, the check also compares the optional `maven.compiler.testRelease` property and explicit `maven-compiler-plugin` settings (`release` and `testRelease`) under `build/plugins` and `build/pluginManagement/plugins`. Each must use the same number or `${maven.compiler.release}`. This checks consistency across declarations without resolving other properties, inheritance or individual plugin executions.
 
 A mismatch or missing file exits with status 1 and identifies the setting or file to inspect. The check reads the committed configuration directly. It does not resolve Maven profiles, check the installed JDK version or launch a browser.
 
@@ -31,7 +31,7 @@ To test the checker itself, run the [configuration regression cases](tools/JavaC
 java tools/JavaConfigCases.java
 ```
 
-The runner creates a temporary project, checks the exit code and message for each case, and removes its fixtures. It covers matching settings, duplicate Maven releases, a default JRE alongside a pinned runtime, a mismatched runtime, an unrelated Eclipse container and compiler plugin release settings. Expect `Passed 9 synthetic Java configuration cases.` on success.
+The runner creates a temporary project, checks the exit code and message for each case, and removes its fixtures. It covers matching settings, duplicate Maven releases, a default JRE alongside a pinned runtime, a mismatched runtime, an unrelated Eclipse container, and release settings for both application and test code. Expect `Passed 13 synthetic Java configuration cases.` on success.
 
 ## Inspect the build offline
 
