@@ -8,6 +8,11 @@ public final class JavaConfigCases {
     private static final String JRE = "org.eclipse.jdt.launching.JRE_CONTAINER";
     private static final String PINNED = container(JRE + "/JavaSE-17");
 
+    private static String compilerPlugin(String release) {
+        return "<plugins><plugin><artifactId>maven-compiler-plugin</artifactId>"
+                + "<configuration><release>" + release + "</release></configuration></plugin></plugins>";
+    }
+
     private static String container(String path) {
         return "<classpathentry kind=\"con\" path=\"" + path + "\"/>";
     }
@@ -29,7 +34,13 @@ public final class JavaConfigCases {
             check(root, "different runtime", RELEASE, container(JRE + "/JavaSE-21"), 1, ".classpath");
             check(root, "unrelated container", RELEASE, PINNED + container(JRE + "_OTHER"),
                     0, "agree on Java 17");
-            System.out.println("Passed 5 synthetic Java configuration cases.");
+            check(root, "compiler override", RELEASE, PINNED, 1, "maven-compiler-plugin", compilerPlugin("21"));
+            check(root, "managed override", RELEASE, PINNED, 1, "maven-compiler-plugin",
+                    "<pluginManagement>" + compilerPlugin("21") + "</pluginManagement>");
+            check(root, "property reference", RELEASE, PINNED, 0, "agree on Java 17",
+                    compilerPlugin("${maven.compiler.release}"));
+            check(root, "matching literal", RELEASE, PINNED, 0, "agree on Java 17", compilerPlugin("17"));
+            System.out.println("Passed 9 synthetic Java configuration cases.");
         } finally {
             Files.deleteIfExists(root.resolve("output.txt"));
             Files.deleteIfExists(root.resolve(".classpath"));
@@ -42,8 +53,13 @@ public final class JavaConfigCases {
 
     private static void check(Path root, String name, String releases, String containers,
                               int expectedExit, String expectedText) throws Exception {
+        check(root, name, releases, containers, expectedExit, expectedText, "");
+    }
+
+    private static void check(Path root, String name, String releases, String containers,
+                              int expectedExit, String expectedText, String build) throws Exception {
         Files.writeString(root.resolve("pom.xml"),
-                "<project><properties>" + releases + "</properties></project>");
+                "<project><properties>" + releases + "</properties><build>" + build + "</build></project>");
         Files.writeString(root.resolve(".classpath"), "<classpath>" + containers + "</classpath>");
 
         // Isolate System.exit and resolve the checker before changing the working directory.

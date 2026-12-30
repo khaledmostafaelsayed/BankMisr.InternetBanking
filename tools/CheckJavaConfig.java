@@ -16,14 +16,29 @@ public final class CheckJavaConfig {
     public static void main(String[] args) {
         try {
             var xpath = XPathFactory.newDefaultInstance().newXPath();
+            Document pom = readXml("pom.xml");
             XPathNodes releases = xpath.evaluateExpression(
-                    "/project/properties/maven.compiler.release", readXml("pom.xml"), XPathNodes.class);
+                    "/project/properties/maven.compiler.release", pom, XPathNodes.class);
             if (releases.size() != 1) {
                 throw new IllegalArgumentException("Expected exactly one maven.compiler.release in pom.xml");
             }
             String release = releases.get(0).getTextContent().strip();
             if (!release.matches("[1-9][0-9]*")) {
                 throw new IllegalArgumentException("Expected a numeric maven.compiler.release in pom.xml");
+            }
+
+            String pluginRelease = "/plugins/plugin[normalize-space(artifactId)='maven-compiler-plugin'"
+                    + " and (not(groupId) or normalize-space(groupId)='org.apache.maven.plugins')]"
+                    + "/configuration/release";
+            XPathNodes overrides = xpath.evaluateExpression(
+                    "/project/build" + pluginRelease + " | /project/build/pluginManagement" + pluginRelease,
+                    pom, XPathNodes.class);
+            for (var override : overrides) {
+                String value = override.getTextContent().strip();
+                if (!release.equals(value) && !"${maven.compiler.release}".equals(value)) {
+                    throw new IllegalArgumentException(
+                            "Expected maven-compiler-plugin release to match maven.compiler.release in pom.xml");
+                }
             }
 
             var settings = new Properties();
