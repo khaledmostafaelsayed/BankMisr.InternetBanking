@@ -31,13 +31,17 @@ public final class CheckJavaConfig {
                     "/project/properties/maven.compiler.testRelease", pom, XPathNodes.class);
             checkReleases(testReleases, release, "property");
 
-            String pluginRelease = "/plugins/plugin[normalize-space(artifactId)='maven-compiler-plugin'"
-                    + " and (not(groupId) or normalize-space(groupId)='org.apache.maven.plugins')]"
-                    + "/configuration/*[self::release or self::testRelease]";
-            XPathNodes overrides = xpath.evaluateExpression(
-                    "/project/build" + pluginRelease + " | /project/build/pluginManagement" + pluginRelease,
+            XPathNodes compilers = xpath.evaluateExpression(
+                    "(/project/build/plugins | /project/build/pluginManagement/plugins)"
+                            + "/plugin[normalize-space(artifactId)='maven-compiler-plugin'"
+                            + " and (not(groupId) or normalize-space(groupId)='org.apache.maven.plugins')]",
                     pom, XPathNodes.class);
-            checkReleases(overrides, release, "maven-compiler-plugin");
+            for (var compiler : compilers) {
+                XPathNodes overrides = xpath.evaluateExpression(
+                        "(configuration | executions/execution/configuration)/*[self::release or self::testRelease]",
+                        compiler, XPathNodes.class);
+                checkReleases(overrides, release, "maven-compiler-plugin");
+            }
 
             var settings = new Properties();
             try (var in = Files.newInputStream(Path.of(PREFS))) {
