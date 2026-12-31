@@ -50,6 +50,7 @@ public final class JavaConfigCases {
                     org.eclipse.jdt.core.compiler.compliance=17
                     org.eclipse.jdt.core.compiler.codegen.targetPlatform=17
                     """);
+            runChecker(root, "missing POM", 1, "Missing pom.xml");
             check(root, "aligned", RELEASE, PINNED, 0, "agree on Java 17");
             check(root, "duplicate release", RELEASE + "<maven.compiler.release>21</maven.compiler.release>",
                     PINNED, 1, "maven.compiler.release");
@@ -82,7 +83,11 @@ public final class JavaConfigCases {
                     execution("maven-compiler-plugin", "compile", "release", "${maven.compiler.release}"));
             check(root, "unrelated execution", RELEASE, PINNED, 0, "agree on Java 17",
                     execution("other-plugin", "compile", "release", "21"));
-            System.out.println("Passed 17 synthetic Java configuration cases.");
+            check(root, "broken POM", RELEASE + "\n<fixture-marker>", PINNED, 1,
+                    "Cannot parse pom.xml at line 2, column ");
+            check(root, "broken classpath", RELEASE, PINNED + "\n<fixture-marker>", 1,
+                    "Cannot parse .classpath at line 2, column ");
+            System.out.println("Passed 20 synthetic Java configuration cases.");
         } finally {
             Files.deleteIfExists(root.resolve("CheckJavaConfig.class"));
             Files.deleteIfExists(root.resolve("output.txt"));
@@ -105,6 +110,10 @@ public final class JavaConfigCases {
                 "<project><properties>" + releases + "</properties><build>" + build + "</build></project>");
         Files.writeString(root.resolve(".classpath"), "<classpath>" + containers + "</classpath>");
 
+        runChecker(root, name, expectedExit, expectedText);
+    }
+
+    private static void runChecker(Path root, String name, int expectedExit, String expectedText) throws Exception {
         // Keep each CLI invocation isolated so System.exit only ends that case.
         Path java = Path.of(System.getProperty("java.home"), "bin", "java");
         Path output = root.resolve("output.txt");
@@ -115,7 +124,11 @@ public final class JavaConfigCases {
             process.destroyForcibly().waitFor();
             throw new AssertionError("Timed out: " + name);
         }
-        if (process.exitValue() != expectedExit || !Files.readString(output).contains(expectedText)) {
+        String message = Files.readString(output);
+        if (message.contains("fixture-marker") || message.contains(root.toString())) {
+            throw new AssertionError("Unexpected fixture details for " + name);
+        }
+        if (process.exitValue() != expectedExit || !message.contains(expectedText)) {
             throw new AssertionError("Unexpected result for " + name + " (exit " + process.exitValue() + ")");
         }
     }

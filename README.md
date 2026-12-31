@@ -23,7 +23,7 @@ It compares the numeric `maven.compiler.release` in the POM with the source, com
 
 The optional `maven.compiler.testRelease` property must match the project release. The same rule applies to `release` and `testRelease` in the `maven-compiler-plugin` under `build/plugins` and `build/pluginManagement/plugins`. The checker inspects both the plugin configuration and every declared execution, even if its goal never runs. Use the same number or `${maven.compiler.release}`. The checker does not resolve other properties or inheritance.
 
-A mismatch or missing file exits with status 1 and identifies the setting or file to inspect. The check reads the committed configuration directly. It does not resolve Maven profiles, check the installed JDK version or launch a browser.
+A mismatch or missing file exits with status 1 and identifies the setting or file to inspect. For a missing `pom.xml` or `.classpath`, the checker names the missing file. For malformed XML it shows the line and column when available, without printing the XML or the absolute path. The check reads the committed configuration directly. It does not resolve Maven profiles, check the installed JDK version or launch a browser.
 
 To test the checker itself, run the [configuration regression cases](tools/JavaConfigCases.java) from the repository root.
 
@@ -31,7 +31,7 @@ To test the checker itself, run the [configuration regression cases](tools/JavaC
 java tools/JavaConfigCases.java
 ```
 
-The runner creates a temporary project, checks the exit code and message for each case, and removes its fixtures. It covers matching settings, duplicate Maven releases, a default JRE alongside a pinned runtime, a mismatched runtime, an unrelated Eclipse container, and release settings for both application and test code. Expect `Passed 17 synthetic Java configuration cases.` on success.
+The runner creates a temporary project, checks the exit code and message for each case, and removes its fixtures. It covers matching settings, duplicate Maven releases, a default JRE alongside a pinned runtime, a mismatched runtime, an unrelated Eclipse container, release settings for application and test code, and diagnostics for missing or malformed XML files. Expect `Passed 20 synthetic Java configuration cases.` on success.
 
 ## Inspect the build offline
 

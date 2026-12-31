@@ -1,4 +1,5 @@
 import java.nio.file.Files;
+import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Properties;
@@ -7,6 +8,7 @@ import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.xpath.XPathFactory;
 import javax.xml.xpath.XPathNodes;
 import org.w3c.dom.Document;
+import org.xml.sax.SAXParseException;
 import org.xml.sax.helpers.DefaultHandler;
 
 /** Compare the checked-in Maven and Eclipse settings without loading project classes. */
@@ -91,6 +93,13 @@ public final class CheckJavaConfig {
             var builder = factory.newDocumentBuilder();
             builder.setErrorHandler(new DefaultHandler());
             return builder.parse(in);
+        } catch (NoSuchFileException e) {
+            throw new IllegalArgumentException("Missing " + file);
+        } catch (SAXParseException e) {
+            // Parser messages can include file contents. Only report the location.
+            String location = e.getLineNumber() > 0 && e.getColumnNumber() > 0
+                    ? " at line " + e.getLineNumber() + ", column " + e.getColumnNumber() : "";
+            throw new IllegalArgumentException("Cannot parse " + file + location);
         } catch (Exception e) {
             throw new IllegalArgumentException("Cannot read or parse " + file);
         }
